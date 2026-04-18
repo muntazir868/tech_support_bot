@@ -1,0 +1,181 @@
+TECHCORP PRODUCT MANUAL — VERSION 4.2
+======================================
+
+This manual covers: TechCorp ProBuds X3, SmartHub Mini, PowerBank Ultra 26800, and GaN Charger 100W.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 1: PROBUDS X3 WIRELESS EARBUDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1.1 IN THE BOX
+- 1x ProBuds X3 (L and R earbuds)
+- 1x Charging case (USB-C)
+- 1x USB-C to USB-A cable
+- 3x Ear tip sets (S, M, L)
+- 1x Quick start guide
+
+1.2 SPECIFICATIONS
+- Drivers: 11mm dynamic + balanced armature (hybrid)
+- Frequency response: 20Hz–20kHz
+- Bluetooth: 5.3 (supports SBC, AAC, aptX, aptX Adaptive, LDAC)
+- Range: Up to 10m (open space)
+- Noise cancellation: Active Noise Cancellation (ANC), up to -35dB
+- Microphones: 4 per earbud (6 total with case mic for call pickup)
+- Battery: 8 hours (earbuds, ANC on) / 32 hours total with case
+- Charging: USB-C (case) / Qi wireless (case)
+- Water resistance: IPX5 (earbuds), IPX4 (case)
+- Weight: 5.8g per earbud, 52g case
+
+1.3 PAIRING
+First-time pairing:
+1. Remove earbuds from case. They enter pairing mode automatically (LED flashes blue/white alternately).
+2. On your device, open Bluetooth settings and select "TechCorp ProBuds X3."
+3. Confirm pairing if prompted. The earbuds announce "Connected."
+
+Re-pairing after a reset:
+1. Place both earbuds in the case. Close the lid for 10 seconds.
+2. Open the lid. Hold the case button (rear) for 5 seconds until LED flashes red 3 times.
+3. Earbuds enter pairing mode. Pair from your device's Bluetooth settings.
+
+Multipoint connection (2 devices simultaneously):
+Enable in the TechCorp app under ProBuds X3 > Connection > Multipoint. Connect Device 1, then Device 2. Audio switches automatically when playback starts on either device.
+
+1.4 CONTROLS
+- Single tap: Play/pause (either earbud)
+- Double tap L: Previous track | Double tap R: Next track
+- Triple tap: Activate voice assistant
+- Long press L (1.5s): Toggle ANC / Transparency / Off
+- Long press R (1.5s): Volume down (hold) / Volume up (hold)
+Controls are fully customisable in the TechCorp app.
+
+1.5 ACTIVE NOISE CANCELLATION
+ANC works by sampling external sound via outer microphones and generating an inverse signal. It is most effective against consistent low-frequency noise (engines, HVAC, trains). Performance may vary with sharp or high-frequency sounds.
+
+Transparency Mode passes through ambient sound using microphones — useful in environments where you need situational awareness. The level of transparency is adjustable in the app (0–10).
+
+1.6 CHARGING
+- Case charges earbuds fully in ~50 minutes via USB-C or ~70 minutes via Qi wireless.
+- The case itself charges in ~90 minutes via USB-C.
+- LED indicator on the case: Green (>60%), Amber (20–60%), Red (<20%), Pulsing white (charging).
+- Earbuds charge only when the case lid is closed.
+
+1.7 EQ AND SOUND PROFILES
+Use the TechCorp app to access 10-band parametric EQ, 6 preset profiles (Balanced, Bass Boost, Vocal, Flat, Gaming, Cinema), and spatial audio settings. Custom EQ profiles can be saved and shared.
+
+1.8 TROUBLESHOOTING
+Problem: One earbud is silent.
+Solution: Clean the charging contacts on both the earbud and case with a dry cotton swab. Re-seat the earbud in the case for 10 seconds, then re-open.
+
+Problem: ANC is not working or feels weak.
+Solution: Ensure you're using the correct size ear tips — a proper seal is required for ANC. Try running ANC calibration in the app (ProBuds X3 > ANC > Calibrate). Make sure firmware is up to date.
+
+Problem: Call quality is poor.
+Solution: Enable Wind Noise Reduction in the app under Microphone settings. Avoid covering the outer microphones with your hand during calls.
+
+Problem: Battery drains faster than expected.
+Solution: ANC and LDAC use more power. Try SBC/AAC for longer battery life. Reduce transparency level. Disable automatic ear detection if not using it.
+
+Problem: Earbuds won't turn on.
+Solution: Charge the case fully first (USB-C indicator should turn green). Then place earbuds in the case for at least 15 minutes before removing. Hold L+R simultaneously for 3 seconds to force power on.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 2: SMARTHUB MINI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2.1 SPECIFICATIONS
+- Supported protocols: Matter 1.2, Zigbee 3.0, Z-Wave Plus, Thread, Bluetooth 5.2
+- WiFi: 2.4GHz + 5GHz dual-band WiFi 6 (802.11ax)
+- Processor: Quad-core ARM Cortex-A35 1.4GHz
+- Memory: 1GB RAM, 8GB eMMC storage
+- Voice assistants: Amazon Alexa, Google Assistant, Apple HomeKit, Samsung SmartThings
+- Max devices: 200 (concurrent), 500 (registered)
+- Power: USB-C, 5V/2A (adapter included)
+- Dimensions: 90mm × 90mm × 22mm
+
+2.2 INITIAL SETUP
+1. Plug in the SmartHub Mini and wait 60 seconds for it to boot (LED: pulsing blue).
+2. Download the TechCorp app on iOS or Android.
+3. Tap "Add Device" > "SmartHub Mini." Follow the in-app pairing wizard.
+4. Connect to your home WiFi (2.4GHz or 5GHz).
+5. The LED turns solid green when setup is complete.
+
+2.3 ADDING SMART HOME DEVICES
+- Zigbee/Z-Wave devices: Tap "Add Device" in the TechCorp app. Put your device in pairing mode (see device manual). The hub discovers it automatically within 60 seconds.
+- Matter devices: Use the QR code or setup code included with your Matter device. Scan via the app.
+- Thread devices: Thread devices pair automatically once Thread network is established on first boot.
+
+2.4 AUTOMATIONS
+Create automations in the TechCorp app under Automations > New Automation. Supported triggers: time of day, sunrise/sunset, device state change, geofencing (home/away), voice command, and manual (button press). Conditions and actions support complex if/then/else logic.
+
+2.5 RESETTING
+Soft reset (reboots, keeps settings): Press the button once. LED flashes amber, then reboots.
+Factory reset (erases all devices and settings): Press and hold the reset pinhole with a paperclip for 10 seconds until LED flashes red 3 times. This cannot be undone.
+
+2.6 LED INDICATORS
+- Solid green: Online and working normally
+- Pulsing blue: Starting up or pairing mode
+- Solid amber: WiFi connected, no internet
+- Pulsing amber: Updating firmware
+- Solid red: Error (check app for details)
+- Pulsing red: Factory reset in progress
+
+2.7 TROUBLESHOOTING
+Problem: Hub shows solid amber (no internet).
+Solution: Check your router and internet connection. Ensure the hub is within 15m of your router. Try a soft reset. If on 5GHz, try connecting to 2.4GHz for better range.
+
+Problem: Zigbee device won't pair.
+Solution: Ensure the device is within 5m of the hub during pairing. Some devices require pressing a specific button sequence — check that device's manual. Remove and re-add device in the app if it appears as "unknown."
+
+Problem: Automations aren't triggering.
+Solution: Check that the SmartHub Mini has internet access (solid green LED). Verify trigger conditions and device connectivity in the app. Check that geofencing has location permission enabled for the TechCorp app.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 3: POWERBANK ULTRA 26800
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3.1 SPECIFICATIONS
+- Capacity: 26,800mAh / 96.5Wh
+- Input: USB-C (65W PD), Micro-USB (18W)
+- Output port 1 (USB-C): 100W PD (charges laptops, tablets, phones)
+- Output port 2 (USB-C): 45W PD
+- Output port 3 (USB-A): 18W QC 3.0
+- Simultaneous output: Up to 65W total when charging 2+ devices
+- Full charge time: ~3.5 hours (65W input)
+- Weight: 496g
+- TSA/airline compliant: Yes (under 100Wh — can be carried on)
+
+3.2 USAGE
+- Press the power button to check battery level (LED indicators: 4 dots = full, 1 dot = 25% or less).
+- Press twice quickly to activate low-current mode for charging earbuds/smartwatches (prevents cutoff on low-draw devices).
+- For laptops, use Output Port 1 (USB-C 100W) with a USB-C PD cable rated for 100W.
+- The bank automatically detects the fastest charging protocol supported by your device.
+
+3.3 TROUBLESHOOTING
+Problem: PowerBank not charging my laptop.
+Solution: Ensure you're using Output Port 1 (100W) and a USB-C cable rated for 100W PD. 65W is sufficient for most 13–15" laptops. Laptops with proprietary charging ports (MagSafe, barrel connector) are not compatible.
+
+Problem: Charging cuts off shortly after starting.
+Solution: Some devices (smartwatches, earbuds) draw very low current, which can trigger auto-shutoff. Press the power button twice quickly to enable trickle charge mode.
+
+Problem: PowerBank gets warm during charging.
+Solution: Moderate warmth is normal. If it becomes hot to the touch, stop use and contact support. Avoid charging in direct sunlight or enclosed spaces above 35°C.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 4: GAN CHARGER 100W
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4.1 SPECIFICATIONS
+- Total output: 100W max
+- Port 1 (USB-C): 100W solo / 65W shared
+- Port 2 (USB-C): 45W solo / 30W shared
+- Port 3 (USB-A): 18W QC 3.0
+- Input: 100–240V AC (international compatible)
+- Technology: Gallium Nitride (GaN) — 40% smaller than equivalent silicon charger
+- Safety: UL listed, CE, FCC, RoHS certified
+- Comes with: 1m USB-C to USB-C cable (rated 240W)
+
+4.2 PORT PRIORITY
+When multiple ports are in use, Port 1 takes priority. Maximum output per port decreases as more ports are used. Check the label on the bottom of the charger for specific port combinations.
+
+4.3 COMPATIBILITY
+Compatible with any USB-C Power Delivery device. Supports Apple fast charge (MacBook, iPhone, iPad), Samsung Super Fast Charge, and all USB-PD standard devices. Does not support proprietary fast charge protocols that require specific chargers (some older Huawei SuperCharge).

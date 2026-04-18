@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TechCorp Support Bot — Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0e;--s1:#13131a;--s2:#1a1a24;--s3:#22222e;
+  --bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.13);
+  --amber:#f0a500;--amber-d:rgba(240,165,0,0.12);--amber-s:rgba(240,165,0,0.06);
+  --t0:#f0ede8;--t1:#a8a49e;--t2:#56544f;
+  --green:#3dd68c;--red:#f05252;--blue:#60a5fa;--purple:#a78bfa;--teal:#2dd4bf;
+  --r:10px;--rm:6px;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--t0)}
+body{font-family:'JetBrains Mono',monospace;font-size:13px;padding:40px 32px 60px;max-width:900px;margin:0 auto}
+
+h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.8px;color:var(--t0);margin-bottom:6px}
+h1 span{color:var(--amber)}
+.sub{font-size:10px;color:var(--t2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:36px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:1px solid var(--bdr);padding-bottom:0;flex-wrap:wrap}
+.tab{padding:8px 18px;border-radius:var(--rm) var(--rm) 0 0;font-size:10px;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;color:var(--t2);border:1px solid transparent;border-bottom:none;transition:all 0.2s;background:none;margin-bottom:-1px;font-family:'JetBrains Mono',monospace}
+.tab.active{background:var(--s2);color:var(--amber);border-color:var(--bdr);border-bottom-color:var(--s2)}
+.tab:hover:not(.active){color:var(--t1);background:var(--s1)}
+.panel{display:none}.panel.active{display:block}
+
+/* ── OVERVIEW ── */
+.flow{display:flex;flex-direction:column;gap:0;align-items:center}
+.flow-step{width:100%;max-width:680px}
+.fbox{background:var(--s2);border:1px solid var(--bdr2);border-radius:var(--r);padding:16px 20px;cursor:pointer;transition:all 0.2s;user-select:none}
+.fbox:hover{border-color:rgba(240,165,0,0.3);background:var(--s3)}
+.fbox.open{border-color:rgba(240,165,0,0.45);background:var(--s3)}
+.fbox-head{display:flex;align-items:center;gap:12px}
+.fbox-num{width:24px;height:24px;border-radius:50%;background:var(--amber-s);border:1px solid rgba(240,165,0,0.25);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--amber);flex-shrink:0;font-weight:500}
+.fbox-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--t0);letter-spacing:-0.2px}
+.fbox-sub{font-size:10px;color:var(--t2);margin-top:3px;margin-left:36px}
+.fbox-file{margin-left:auto;font-size:9px;color:var(--amber);opacity:0.7;white-space:nowrap;padding:2px 8px;background:var(--amber-s);border:1px solid rgba(240,165,0,0.15);border-radius:4px}
+.detail{max-height:0;overflow:hidden;transition:max-height 0.45s cubic-bezier(0.16,1,0.3,1)}
+.detail.open{max-height:500px}
+.detail-inner{border-top:1px solid var(--bdr);margin-top:14px;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.d-row{display:flex;gap:10px;align-items:flex-start}
+.d-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex-shrink:0;margin-top:5px}
+.d-text{font-size:11px;color:var(--t1);line-height:1.75;font-family:'DM Sans',sans-serif}
+.d-text b{color:var(--t0);font-weight:500}
+.d-code{background:var(--bg);border:1px solid var(--bdr);border-radius:5px;padding:10px 14px;font-size:10px;color:var(--teal);margin-top:6px;line-height:1.9;font-family:'JetBrains Mono',monospace}
+.arrow-down{display:flex;justify-content:center;padding:8px 0;opacity:0.35}
+
+/* ── FILES ── */
+.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.file-grid{grid-template-columns:1fr}}
+.file-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px}
+.file-card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.file-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;font-weight:500;letter-spacing:0.04em}
+.file-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--t0)}
+.file-path{font-size:9px;color:var(--t2);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.file-rows{display:flex;flex-direction:column;gap:6px}
+.file-row{display:flex;align-items:flex-start;gap:8px}
+.file-row-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.file-row-text{font-size:11px;color:var(--t1);line-height:1.65;font-family:'DM Sans',sans-serif}
+
+/* ── DATA FLOW ── */
+.flow-h{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:8px}
+.fh-step{display:flex;flex-direction:column;min-width:130px}
+.fh-box{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;flex:1}
+.fh-label{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--t0);margin-bottom:8px}
+.fh-items{display:flex;flex-direction:column;gap:5px}
+.fh-item{font-size:9px;color:var(--t1);padding:3px 7px;border-radius:4px;background:var(--bg);border:1px solid var(--bdr);line-height:1.5}
+.fh-arrow{display:flex;align-items:center;padding:0 8px;color:var(--t2);font-size:18px;flex-shrink:0;margin-top:18px;font-family:'DM Sans',sans-serif}
+.phase-badge{font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t2);margin-bottom:6px;padding-left:2px}
+.intent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+@media(max-width:600px){.intent-grid{grid-template-columns:1fr 1fr}}
+.intent-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:12px}
+.intent-badge{display:inline-block;font-size:9px;padding:2px 8px;border-radius:4px;margin-bottom:7px;font-family:'JetBrains Mono',monospace;letter-spacing:0.04em}
+.intent-desc{font-size:10px;color:var(--t1);line-height:1.65;font-family:'DM Sans',sans-serif}
+.intent-chain{font-size:9px;color:var(--t2);margin-bottom:5px}
+
+/* ── MODELS ── */
+.model-grid{display:flex;flex-direction:column;gap:12px}
+.model-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 20px;display:flex;gap:16px;align-items:flex-start}
+.model-badge{padding:5px 12px;border-radius:5px;font-size:9px;letter-spacing:0.07em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;margin-top:2px;font-family:'JetBrains Mono',monospace}
+.model-info-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t0);margin-bottom:7px}
+.model-info-desc{font-size:11px;color:var(--t1);line-height:1.75;margin-bottom:10px;font-family:'DM Sans',sans-serif}
+.model-tags{display:flex;flex-wrap:wrap;gap:5px}
+.mtag{font-size:9px;padding:2px 8px;border-radius:4px;background:var(--bg);border:1px solid var(--bdr);color:var(--t2);font-family:'JetBrains Mono',monospace}
+
+/* ── PRODUCTION ── */
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.prod-grid{grid-template-columns:1fr}}
+.prod-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px}
+.prod-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--t0);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.prod-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.prod-items{display:flex;flex-direction:column;gap:7px}
+.prod-item{font-size:11px;color:var(--t1);padding:8px 10px;background:var(--bg);border-radius:5px;border:1px solid var(--bdr);line-height:1.65;font-family:'DM Sans',sans-serif}
+.prod-item b{color:var(--t0);font-weight:500}
+
+/* intent badge colors */
+.bi{color:#60a5fa;background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.2)}
+.bc{color:#f05252;background:rgba(240,82,82,0.1);border:1px solid rgba(240,82,82,0.2)}
+.br{color:#f0a500;background:rgba(240,165,0,0.1);border:1px solid rgba(240,165,0,0.2)}
+.bo{color:#a78bfa;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.2)}
+.bch{color:#3dd68c;background:rgba(61,214,140,0.1);border:1px solid rgba(61,214,140,0.2)}
+.be{color:#f05252;background:rgba(240,82,82,0.1);border:1px solid rgba(240,82,82,0.25)}
+
+/* scrollbar */
+*{scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+</style>
+</head>
+<body>
+
+<h1>TechCorp Support Bot <span>—</span> Architecture</h1>
+<div class="sub">Full project roadmap · click any step in Overview to expand it</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview')">Overview</div>
+  <div class="tab" onclick="showTab('files')">File map</div>
+  <div class="tab" onclick="showTab('flow')">Data flow</div>
+  <div class="tab" onclick="showTab('models')">Models</div>
+  <div class="tab" onclick="showTab('prod')">Production</div>
+</div>
+
+<!-- ══════════════════ OVERVIEW ══════════════════ -->
+<div class="panel active" id="panel-overview">
+<div class="flow">
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s0')">
+      <div class="fbox-head">
+        <div class="fbox-num">1</div>
+        <div><div class="fbox-title">User sends a message</div>
+        <div class="fbox-sub">Browser → POST /support → FastAPI validation</div></div>
+        <div class="fbox-file">main.py</div>
+      </div>
+      <div class="detail" id="s0"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The user types in the chat UI at <b>http://localhost:8000</b>. The frontend is served as static files by FastAPI itself — no separate frontend server needed.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The browser sends a JSON <b>POST to /support</b> with two fields: <b>message</b> (the customer's text) and <b>session_id</b> (a unique string that ties multiple messages into one conversation).</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">Before reaching any AI logic, the request passes through three layers: <b>CORS middleware</b> (only allows configured origins), <b>rate limiter</b> (max 30 requests per minute per IP), and a <b>request logger</b> that records path, method, status code, and response time.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">Pydantic validates the body automatically — empty messages or messages over 2000 characters are rejected with a <b>422 error</b> before any LLM is called.</div></div>
+        <div class="d-code">POST /support<br>Content-Type: application/json<br><br>{"message": "How do I return my earbuds?",<br> "session_id": "user-abc-123"}</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 0v18M2 12l7 8 7-8" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s1')">
+      <div class="fbox-head">
+        <div class="fbox-num">2</div>
+        <div><div class="fbox-title">Parallel analysis</div>
+        <div class="fbox-sub">Intent + Sentiment classified at the same time via asyncio.gather</div></div>
+        <div class="fbox-file">agent.py</div>
+      </div>
+      <div class="detail" id="s1"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b>Intent classifier</b> uses mistral-small-latest with structured output. It reads the message and returns one of 6 labels: <b>faq, order_status, complaint, return, escalation, chitchat</b> — plus a confidence rating (high/medium/low).</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b>Sentiment analyser</b> also uses mistral-small-latest. It reads the emotional tone and returns: a sentiment label (very_positive → very_negative), a frustration level (low/medium/high/extreme), and a boolean <b>needs_escalation</b>.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">Both tasks are launched with <b>asyncio.gather()</b> so they run at the same time. This saves roughly <b>400ms per request</b> compared to running them one after the other.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">Both use <b>with_structured_output()</b> — instead of returning free text, the model returns a typed Python object (Pydantic model) directly. No parsing, no regex, no surprises.</div></div>
+        <div class="d-code">intent    → SupportIntent(intent="return", confidence="high")<br>sentiment → SentimentResult(sentiment="neutral",<br>             frustration_level="low", needs_escalation=False)</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 0v18M2 12l7 8 7-8" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s2')">
+      <div class="fbox-head">
+        <div class="fbox-num">3</div>
+        <div><div class="fbox-title">Escalation guardrail</div>
+        <div class="fbox-sub">Hard override — runs before any chain is selected</div></div>
+        <div class="fbox-file">agent.py</div>
+      </div>
+      <div class="detail" id="s2"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">If <b>sentiment.needs_escalation is True</b> OR <b>intent == "escalation"</b>, the bot skips all chains entirely and immediately returns a fixed human handoff message.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">Escalation triggers: extreme anger, threatening language, mentions of lawyers or lawsuits, explicit requests for a human agent or manager, or any safety/health concern.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">This is a <b>hard override</b> — it cannot be bypassed. Even a message classified as "faq" intent will escalate if the sentiment analysis flags extreme frustration. Intent classification alone is not enough to guarantee no escalation.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The response includes <b>escalated: true</b> so the frontend can flag it visually (red badge) and the backend can log it for a human agent to follow up.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 0v18M2 12l7 8 7-8" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s3')">
+      <div class="fbox-head">
+        <div class="fbox-num">4</div>
+        <div><div class="fbox-title">Intent router selects a chain</div>
+        <div class="fbox-sub">6 specialised chains — each with its own prompt and model</div></div>
+        <div class="fbox-file">agent.py</div>
+      </div>
+      <div class="detail" id="s3"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b style="color:#60a5fa">FAQ</b> → RAG chain using mistral-large. Retrieves 5 relevant knowledge base chunks, passes them as context. Instructed to answer using context only — if the answer isn't there, it says so honestly.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b style="color:#f05252">Complaint</b> → RAG chain using mistral-large. Empathy-first prompt: acknowledge feelings → restate the issue → find resolution in knowledge base → offer escalation if no resolution exists.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b style="color:#f0a500">Return</b> → RAG chain using mistral-large. Policy-aware prompt that checks eligibility, gives step-by-step instructions, states the refund timeline and method.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b style="color:#a78bfa">Order status</b> → Non-RAG chain with session memory. Asks for order number if missing, directs to tracking URL, offers escalation for serious delays. Remembers previous messages in the session.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b style="color:#3dd68c">Chitchat</b> → Non-RAG chain using mistral-small (cheaper). Brief, warm response that redirects the conversation to support topics. Also has session memory.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">RAG chains are <b>built lazily</b> on first use (via lru_cache). This means importing agent.py before init_rag() finishes doesn't crash — the chain is only constructed when the first real request arrives.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 0v18M2 12l7 8 7-8" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s4')">
+      <div class="fbox-head">
+        <div class="fbox-num">5</div>
+        <div><div class="fbox-title">RAG retrieval (3 of 5 chains)</div>
+        <div class="fbox-sub">ChromaDB · mistral-embed · MMR · k=5 of 15 candidates</div></div>
+        <div class="fbox-file">rag.py</div>
+      </div>
+      <div class="detail" id="s4"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b>Knowledge base</b>: 38 FAQ pairs from a CSV + a full product manual + a detailed return policy. At startup, these are split into ~87 chunks of 800 characters with 100-character overlap so context isn't lost at chunk boundaries.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b>Embedding</b>: mistral-embed converts each chunk into a 1024-dimensional vector. These vectors are stored in <b>ChromaDB</b> on disk. On restart, they're loaded from disk instantly — no API calls, no cost — unless the data files have changed.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b>Smart re-ingestion</b>: at startup, rag.py SHA-256 hashes all files in data/. If the hash matches what's stored from last time, it skips embedding entirely. If you add or edit a file, the hash changes and it re-embeds automatically.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text"><b>MMR retrieval</b> (Maximal Marginal Relevance): fetches 15 candidate chunks, then picks the 5 that are most relevant AND most different from each other. This prevents returning 5 nearly-identical chunks when the answer is in the first one.</div></div>
+        <div class="d-code"># Each retrieved chunk is formatted like this:<br>[Source: faqs.csv | Category: returns]<br>Q: How do I start a return?<br>A: Visit our Returns Portal at techcorp.com/returns...</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 0v18M2 12l7 8 7-8" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s5')">
+      <div class="fbox-head">
+        <div class="fbox-num">6</div>
+        <div><div class="fbox-title">LLM generates the response</div>
+        <div class="fbox-sub">mistral-large-latest · streaming · try/except on every chain</div></div>
+        <div class="fbox-file">agent.py</div>
+      </div>
+      <div class="detail" id="s5"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">For RAG chains, the prompt sent to mistral-large has three parts: the <b>system prompt</b> (the agent's role, rules, and tone), the <b>retrieved context</b> (5 formatted knowledge base chunks), and the <b>customer's message</b>.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">For memory chains (order, chitchat), the prompt also includes <b>chat history</b> — previous messages in this session — injected automatically by RunnableWithMessageHistory using the session_id as the key.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The model is instructed to answer using <b>only the provided context</b>. If the answer isn't there, it must say so — this prevents hallucination. The response must be concise (2–4 sentences) unless the topic genuinely needs more.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">Every chain is wrapped in <b>try/except</b>. If the Mistral API times out or returns an error, the user gets a polite "I ran into a technical issue" message — never a 500 crash reaching the browser.</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M9 0v18M2 12l7 8 7-8" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="flow-step">
+    <div class="fbox" onclick="toggle('s6')">
+      <div class="fbox-head">
+        <div class="fbox-num">7</div>
+        <div><div class="fbox-title">Structured response returned</div>
+        <div class="fbox-sub">JSON with metadata → frontend renders intent + sentiment badges</div></div>
+        <div class="fbox-file">schemas.py · main.py</div>
+      </div>
+      <div class="detail" id="s6"><div class="detail-inner">
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The response is a validated Pydantic model with five fields: <b>response</b> (the agent's reply text), <b>intent</b> (what the message was classified as), <b>sentiment</b> (emotional tone), <b>escalated</b> (true/false), and <b>session_id</b> (echoed back).</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The frontend uses intent and sentiment to render <b>coloured metadata badges</b> on each agent message bubble. The user can see exactly how their message was processed — this also makes it easy to spot misclassifications.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">The left panel of the UI updates live after each response: sentiment bars animate, the escalation risk meter moves, the intent history log adds a new entry, and the route highlight flashes on the correct chain.</div></div>
+        <div class="d-row"><div class="d-dot"></div><div class="d-text">A second endpoint <b>POST /support/stream</b> does the same thing but returns the response as Server-Sent Events (SSE), streaming tokens to the browser as they're generated by the model.</div></div>
+        <div class="d-code">HTTP 200 OK<br>Content-Type: application/json<br><br>{"response": "To return your earbuds, visit techcorp.com/returns...",<br> "intent": "return",<br> "sentiment": "neutral",<br> "escalated": false,<br> "session_id": "user-abc-123"}</div>
+      </div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ FILES ══════════════════ -->
+<div class="panel" id="panel-files">
+<div class="file-grid">
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(240,165,0,0.1);color:var(--amber)">cfg</div>
+      <div><div class="file-name">config.py</div><div class="file-path">app/config.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--amber)"></div><div class="file-row-text">Reads all environment variables from .env using pydantic-settings. Type-safe — if MISTRAL_API_KEY is missing, startup fails immediately with a clear error.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--amber)"></div><div class="file-row-text">Exposes a single <b>settings</b> singleton. Import it anywhere — never call os.environ directly.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--amber)"></div><div class="file-row-text">Key settings: mistral_api_key, chat_model, fast_model, embedding_model, chroma_persist_dir, rate_limit_per_minute, allowed_origins, app_env.</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(96,165,250,0.1);color:var(--blue)">rag</div>
+      <div><div class="file-name">rag.py</div><div class="file-path">app/rag.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--blue)"></div><div class="file-row-text">Loads data/faqs.csv, data/product_manual.txt, data/return_policy.txt. Splits into 800-char chunks using RecursiveCharacterTextSplitter.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--blue)"></div><div class="file-row-text">Embeds with MistralAIEmbeddings (mistral-embed) → stores in ChromaDB. Re-embeds only when data files change (SHA-256 hash check).</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--blue)"></div><div class="file-row-text">Public API: <b>init_rag()</b> called at startup, <b>get_retriever()</b> called by chains at request time.</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(167,139,250,0.1);color:var(--purple)">agnt</div>
+      <div><div class="file-name">agent.py</div><div class="file-path">app/agent.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--purple)"></div><div class="file-row-text">Intent classifier + sentiment analyser built with ChatMistralAI.with_structured_output() — returns typed Pydantic objects, not text.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--purple)"></div><div class="file-row-text">5 intent chains (3 RAG via _build_rag_chain factory, 2 non-RAG with RunnableWithMessageHistory for session memory).</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--purple)"></div><div class="file-row-text">Chains are lazy (lru_cache + local import of get_retriever). <b>support_bot()</b> is the single async orchestrator function everything calls.</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(61,214,140,0.1);color:var(--green)">api</div>
+      <div><div class="file-name">main.py</div><div class="file-path">app/main.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--green)"></div><div class="file-row-text">FastAPI app with async lifespan context manager — runs init_rag() at startup, logs shutdown.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--green)"></div><div class="file-row-text">Three routes: GET /health, POST /support (JSON), POST /support/stream (SSE). Rate-limited with @limiter.limit decorator.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--green)"></div><div class="file-row-text">Mounts frontend/ directory as StaticFiles at / so the UI is served from the same origin as the API (solves CORS).</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(240,82,82,0.1);color:var(--red)">sch</div>
+      <div><div class="file-name">schemas.py</div><div class="file-path">app/schemas.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--red)"></div><div class="file-row-text">SupportIntent — Literal type with 6 exact intent values + confidence field.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--red)"></div><div class="file-row-text">SentimentResult — 5 sentiment values, 4 frustration levels, needs_escalation bool.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--red)"></div><div class="file-row-text">SupportRequest (validates input), SupportResponse (structures output), HealthResponse.</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(45,212,191,0.1);color:var(--teal)">log</div>
+      <div><div class="file-name">logging_config.py</div><div class="file-path">app/logging_config.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--teal)"></div><div class="file-row-text">Configures structlog. In development: colourful human-readable output. In production (APP_ENV=production): newline-delimited JSON for log aggregators like Datadog or CloudWatch.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--teal)"></div><div class="file-row-text">Suppresses noise from uvicorn.access, httpx, mistralai, chromadb loggers.</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(240,165,0,0.08);color:var(--amber)">dat</div>
+      <div><div class="file-name">data/</div><div class="file-path">Knowledge base — add files here</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--amber)"></div><div class="file-row-text"><b>faqs.csv</b> — 38 Q&amp;A pairs with columns: question, answer, category. Categories: payment, shipping, order, returns, products, technical, account, contact.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--amber)"></div><div class="file-row-text"><b>product_manual.txt</b> — Full manuals for ProBuds X3, SmartHub Mini, PowerBank Ultra, GaN Charger 100W with specs, pairing steps, troubleshooting.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--amber)"></div><div class="file-row-text"><b>return_policy.txt</b> — 10-section policy with eligibility rules, step-by-step returns portal guide, refund timelines, exchange process, damaged item handling.</div></div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="file-card-head">
+      <div class="file-icon" style="background:rgba(61,214,140,0.08);color:var(--green)">tst</div>
+      <div><div class="file-name">tests/</div><div class="file-path">tests/test_agent.py · test_api.py</div></div>
+    </div>
+    <div class="file-rows">
+      <div class="file-row"><div class="file-row-dot" style="background:var(--green)"></div><div class="file-row-text"><b>test_agent.py</b> — 16 tests covering intent routing for all 6 intents, escalation logic (sentiment override, intent override, no false positives), response structure, graceful error handling, and all schema validations.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--green)"></div><div class="file-row-text"><b>test_api.py</b> — 8 tests covering all FastAPI endpoints: 200 for valid requests, 422 for bad inputs, 500 for internal errors, health endpoint in both ok and degraded states.</div></div>
+      <div class="file-row"><div class="file-row-dot" style="background:var(--green)"></div><div class="file-row-text">All LLM calls mocked with AsyncMock. 24 tests run in ~8 seconds with no API key needed.</div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ DATA FLOW ══════════════════ -->
+<div class="panel" id="panel-flow">
+  <div style="font-size:10px;color:var(--t2);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px;font-family:'JetBrains Mono',monospace">How a message transforms as it moves through the system →</div>
+
+  <div class="flow-h">
+    <div class="fh-step">
+      <div class="phase-badge">① Client</div>
+      <div class="fh-box">
+        <div class="fh-label">Raw input</div>
+        <div class="fh-items">
+          <div class="fh-item">message: string</div>
+          <div class="fh-item">session_id: string</div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-arrow">→</div>
+    <div class="fh-step">
+      <div class="phase-badge">② Validation</div>
+      <div class="fh-box">
+        <div class="fh-label">Pydantic</div>
+        <div class="fh-items">
+          <div class="fh-item">len 1–2000</div>
+          <div class="fh-item">type check</div>
+          <div class="fh-item">422 on fail</div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-arrow">→</div>
+    <div class="fh-step">
+      <div class="phase-badge">③ Analysis ×2</div>
+      <div class="fh-box">
+        <div class="fh-label">Classifiers</div>
+        <div class="fh-items">
+          <div class="fh-item">intent: 6 types</div>
+          <div class="fh-item">sentiment: 5 types</div>
+          <div class="fh-item">escalate: bool</div>
+          <div class="fh-item">run in parallel</div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-arrow">→</div>
+    <div class="fh-step">
+      <div class="phase-badge">④ Retrieval</div>
+      <div class="fh-box">
+        <div class="fh-label">RAG (3 chains)</div>
+        <div class="fh-items">
+          <div class="fh-item">embed query</div>
+          <div class="fh-item">MMR k=5/15</div>
+          <div class="fh-item">format docs</div>
+          <div class="fh-item">add to prompt</div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-arrow">→</div>
+    <div class="fh-step">
+      <div class="phase-badge">⑤ Generation</div>
+      <div class="fh-box">
+        <div class="fh-label">LLM call</div>
+        <div class="fh-items">
+          <div class="fh-item">system prompt</div>
+          <div class="fh-item">context docs</div>
+          <div class="fh-item">chat history</div>
+          <div class="fh-item">user message</div>
+        </div>
+      </div>
+    </div>
+    <div class="fh-arrow">→</div>
+    <div class="fh-step">
+      <div class="phase-badge">⑥ Response</div>
+      <div class="fh-box">
+        <div class="fh-label">JSON output</div>
+        <div class="fh-items">
+          <div class="fh-item">response text</div>
+          <div class="fh-item">intent label</div>
+          <div class="fh-item">sentiment</div>
+          <div class="fh-item">escalated bool</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;font-size:10px;color:var(--t2);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;font-family:'JetBrains Mono',monospace">Intent → chain mapping</div>
+  <div class="intent-grid">
+    <div class="intent-card">
+      <div class="intent-chain">→ RAG chain</div>
+      <span class="intent-badge bi">FAQ</span>
+      <div class="intent-desc">Retrieves 5 docs from knowledge base, answers using context only. If the answer isn't there, says so honestly instead of hallucinating.</div>
+    </div>
+    <div class="intent-card">
+      <div class="intent-chain">→ RAG chain</div>
+      <span class="intent-badge bc">Complaint</span>
+      <div class="intent-desc">Empathy first, then searches KB for resolution. If none found, offers to escalate. Never dismisses feelings or makes unverifiable promises.</div>
+    </div>
+    <div class="intent-card">
+      <div class="intent-chain">→ RAG chain</div>
+      <span class="intent-badge br">Return</span>
+      <div class="intent-desc">Policy-aware prompt. Checks eligibility, gives step-by-step return instructions, states refund timeline and method, offers alternatives if ineligible.</div>
+    </div>
+    <div class="intent-card">
+      <div class="intent-chain">→ Memory chain (no RAG)</div>
+      <span class="intent-badge bo">Order status</span>
+      <div class="intent-desc">Asks for order number if missing, directs to tracking URL, notes shipping timelines. Remembers conversation context via session memory.</div>
+    </div>
+    <div class="intent-card">
+      <div class="intent-chain">→ Memory chain (no RAG)</div>
+      <span class="intent-badge bch">Chitchat</span>
+      <div class="intent-desc">Uses the fast model (cheaper). Brief, warm response that politely redirects to support topics. Also has session memory for continuity.</div>
+    </div>
+    <div class="intent-card">
+      <div class="intent-chain">→ Hard override (no chain)</div>
+      <span class="intent-badge be">Escalation</span>
+      <div class="intent-desc">Skips all chains completely. Returns a fixed human handoff message immediately. Can also be triggered by extreme sentiment on any intent.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODELS ══════════════════ -->
+<div class="panel" id="panel-models">
+<div class="model-grid">
+
+  <div class="model-card">
+    <div class="model-badge" style="background:rgba(240,82,82,0.1);color:var(--red);border:1px solid rgba(240,82,82,0.2)">Fast</div>
+    <div>
+      <div class="model-info-name">mistral-small-latest</div>
+      <div class="model-info-desc">Used for classification tasks where speed and low cost matter more than deep reasoning. Both the intent classifier and the sentiment analyser use this model. They call <b>with_structured_output()</b>, which means the model returns a typed Pydantic object directly — no text parsing, no regex, no chance of a malformed response breaking the pipeline. Temperature is set to 0 for deterministic, consistent classifications.</div>
+      <div class="model-tags">
+        <span class="mtag">intent classifier</span>
+        <span class="mtag">sentiment analyser</span>
+        <span class="mtag">chitchat chain</span>
+        <span class="mtag">temperature = 0</span>
+        <span class="mtag">structured output</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="model-card">
+    <div class="model-badge" style="background:rgba(240,165,0,0.1);color:var(--amber);border:1px solid rgba(240,165,0,0.2)">Smart</div>
+    <div>
+      <div class="model-info-name">mistral-large-latest</div>
+      <div class="model-info-desc">Used for customer-facing response generation where quality, nuance, and empathy matter. Handles multi-step reasoning: read 5 retrieved knowledge base chunks → understand the customer's specific situation → synthesise a clear, accurate, empathetic response. Temperature 0.3 gives slightly more natural-sounding responses than 0 while remaining factually grounded. Streaming is enabled so the UI can show tokens as they arrive rather than waiting for the full response.</div>
+      <div class="model-tags">
+        <span class="mtag">faq chain</span>
+        <span class="mtag">complaint chain</span>
+        <span class="mtag">return chain</span>
+        <span class="mtag">order chain</span>
+        <span class="mtag">temperature = 0.3</span>
+        <span class="mtag">streaming = true</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="model-card">
+    <div class="model-badge" style="background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.2)">Embed</div>
+    <div>
+      <div class="model-info-name">mistral-embed</div>
+      <div class="model-info-desc">Converts text into 1024-dimensional numeric vectors that capture semantic meaning. Used twice: once at startup to embed all knowledge base documents (run in a thread pool so it doesn't block the async event loop), and once per user query to embed the question before searching ChromaDB. The vectors are stored on disk — if nothing in data/ changed since last run, mistral-embed is never called again. This makes restarts near-instant and cost-free.</div>
+      <div class="model-tags">
+        <span class="mtag">1024 dimensions</span>
+        <span class="mtag">knowledge base ingestion</span>
+        <span class="mtag">query embedding</span>
+        <span class="mtag">run once at startup</span>
+        <span class="mtag">skipped if data unchanged</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ PRODUCTION ══════════════════ -->
+<div class="panel" id="panel-prod">
+<div class="prod-grid">
+
+  <div class="prod-card">
+    <div class="prod-title"><div class="prod-dot" style="background:var(--green)"></div>API safety</div>
+    <div class="prod-items">
+      <div class="prod-item"><b>Rate limiting</b> — 30 requests per minute per IP via SlowAPI. Returns HTTP 429 with a Retry-After header when exceeded.</div>
+      <div class="prod-item"><b>Input validation</b> — Pydantic rejects empty messages, messages over 2000 chars, or wrong types with a 422 error before any AI code runs.</div>
+      <div class="prod-item"><b>CORS</b> — Locked to configured origins in production. Open (*) in development so the frontend works when served locally.</div>
+    </div>
+  </div>
+
+  <div class="prod-card">
+    <div class="prod-title"><div class="prod-dot" style="background:var(--amber)"></div>Observability</div>
+    <div class="prod-items">
+      <div class="prod-item"><b>Structured logging</b> — structlog outputs pretty coloured logs in dev, newline-delimited JSON in production (compatible with Datadog, CloudWatch, Loki).</div>
+      <div class="prod-item"><b>Per-request logs</b> — Every HTTP request logs method, path, status code, and latency in milliseconds via middleware.</div>
+      <div class="prod-item"><b>Per-message logs</b> — Every support_bot() call logs session_id, intent, confidence, sentiment, frustration level, and needs_escalation flag.</div>
+      <div class="prod-item"><b>GET /health</b> — Returns status ("ok"/"degraded"), version string, and rag_ready boolean. Use as a liveness/readiness probe in Docker or Kubernetes.</div>
+    </div>
+  </div>
+
+  <div class="prod-card">
+    <div class="prod-title"><div class="prod-dot" style="background:var(--blue)"></div>Error handling</div>
+    <div class="prod-items">
+      <div class="prod-item"><b>Chain-level try/except</b> — Every LLM chain call is wrapped. If Mistral API times out or errors, the user gets a polite fallback message — never a raw exception.</div>
+      <div class="prod-item"><b>Endpoint-level try/except</b> — Unhandled exceptions at the route level are caught, logged with full traceback, and returned as HTTP 500 with a clean JSON body.</div>
+      <div class="prod-item"><b>RAG not ready</b> — If init_rag() hasn't finished, /health returns "degraded". Chains will raise RuntimeError, caught by the chain-level handler above.</div>
+    </div>
+  </div>
+
+  <div class="prod-card">
+    <div class="prod-title"><div class="prod-dot" style="background:var(--purple)"></div>Tests — 24 passing</div>
+    <div class="prod-items">
+      <div class="prod-item"><b>test_agent.py</b> — Intent routing for all 6 intents, escalation logic (3 scenarios), response structure, graceful error handling, and 5 schema validation tests.</div>
+      <div class="prod-item"><b>test_api.py</b> — Health endpoint (ok + degraded), support endpoint (200, 422, 500, default session_id, escalation structure).</div>
+      <div class="prod-item"><b>No real API calls</b> — All LLM and RAG calls mocked with AsyncMock + patch. Runs in ~8 seconds with no API key needed. conftest.py sets dummy env vars so imports don't fail.</div>
+    </div>
+  </div>
+
+  <div class="prod-card">
+    <div class="prod-title"><div class="prod-dot" style="background:var(--teal)"></div>Configuration</div>
+    <div class="prod-items">
+      <div class="prod-item"><b>pydantic-settings</b> — All config is type-safe and read from .env. To add a new setting: add a field to the Settings class, use settings.field_name anywhere in the codebase.</div>
+      <div class="prod-item"><b>APP_ENV=production</b> — Disables /docs and /redoc, switches to JSON logs, enforces strict CORS. Set this on your deployment server.</div>
+      <div class="prod-item"><b>No secrets in code</b> — MISTRAL_API_KEY lives only in .env which is gitignored. .env.example shows the shape with placeholder values for onboarding new developers.</div>
+    </div>
+  </div>
+
+  <div class="prod-card">
+    <div class="prod-title"><div class="prod-dot" style="background:var(--red)"></div>Performance</div>
+    <div class="prod-items">
+      <div class="prod-item"><b>Parallel classification</b> — asyncio.gather runs intent + sentiment simultaneously. Saves ~400ms per request vs sequential execution.</div>
+      <div class="prod-item"><b>Lazy RAG chains</b> — Chains are built on first use via @lru_cache. Import time is instant — chain construction only happens after init_rag() succeeds on first request.</div>
+      <div class="prod-item"><b>Chroma persistence</b> — Embeddings are written to chroma_db/ on disk. Server restart = instant vector store load. Re-embedding only happens if data/ files change (detected by SHA-256 hash).</div>
+      <div class="prod-item"><b>Thread pool for ingestion</b> — init_rag() runs the blocking embedding work in asyncio's thread pool executor so it never blocks the async event loop during startup.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function showTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const ids=['overview','files','flow','models','prod'];
+    t.classList.toggle('active',ids[i]===id);
+  });
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.toggle('active',p.id==='panel-'+id);
+  });
+}
+function toggle(id){
+  const d=document.getElementById(id);
+  const box=d.closest('.fbox');
+  const isOpen=d.classList.contains('open');
+  document.querySelectorAll('.detail.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.fbox.open').forEach(x=>x.classList.remove('open'));
+  if(!isOpen){d.classList.add('open');box.classList.add('open');}
+}
+</script>
+</body>
+</html>

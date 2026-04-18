@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechCorp Support — AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-0: #0a0a0b;
+      --bg-1: #111113;
+      --bg-2: #18181c;
+      --bg-3: #1f1f25;
+      --bg-4: #26262e;
+      --border: rgba(255,255,255,0.07);
+      --border-bright: rgba(255,255,255,0.13);
+      --amber: #f0a500;
+      --amber-dim: #a87200;
+      --amber-glow: rgba(240,165,0,0.12);
+      --amber-subtle: rgba(240,165,0,0.06);
+      --text-0: #f0ede8;
+      --text-1: #a8a49e;
+      --text-2: #5c5956;
+      --green: #3dd68c;
+      --green-bg: rgba(61,214,140,0.08);
+      --red: #f05252;
+      --red-bg: rgba(240,82,82,0.08);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96,165,250,0.08);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167,139,250,0.08);
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow: hidden;
+    }
+
+    /* ── Layout ── */
+    .shell {
+      display: grid;
+      grid-template-columns: 280px 1fr 260px;
+      grid-template-rows: 56px 1fr;
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-1);
+      gap: 16px;
+    }
+    .topbar-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+      color: var(--text-0);
+    }
+    .topbar-logo span { color: var(--amber); }
+    .topbar-divider {
+      width: 1px; height: 20px;
+      background: var(--border-bright);
+    }
+    .topbar-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .topbar-status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-2);
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse-dot 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+    }
+    .topbar-model {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--amber);
+      background: var(--amber-subtle);
+      border: 1px solid rgba(240,165,0,0.2);
+      padding: 2px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Left panel ── */
+    .panel-left {
+      background: var(--bg-1);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-section {
+      padding: 18px 18px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section:last-child { border-bottom: none; }
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-2);
+      margin-bottom: 12px;
+    }
+
+    /* Intent meter */
+    .intent-display {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .intent-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .intent-value {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: -0.5px;
+      transition: all 0.4s ease;
+      min-height: 24px;
+    }
+    .intent-value.empty { color: var(--text-2); font-weight: 400; font-size: 13px; }
+    .intent-conf {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+
+    /* Sentiment bars */
+    .sentiment-grid { display: flex; flex-direction: column; gap: 6px; }
+    .s-row { display: flex; align-items: center; gap: 8px; }
+    .s-name {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      width: 68px;
+      flex-shrink: 0;
+    }
+    .s-bar-wrap {
+      flex: 1;
+      height: 4px;
+      background: var(--bg-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .s-bar {
+      height: 100%;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    .s-bar.positive { background: var(--green); }
+    .s-bar.neutral  { background: var(--amber); }
+    .s-bar.negative { background: var(--red); }
+    .s-val {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      width: 28px;
+      text-align: right;
+    }
+
+    /* Escalation risk */
+    .risk-meter {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .risk-bar-wrap {
+      height: 6px;
+      background: var(--bg-3);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .risk-bar {
+      height: 100%;
+      border-radius: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+      transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    .risk-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--text-2);
+    }
+
+    /* Session info */
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .session-key {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+    }
+    .session-val {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-1);
+    }
+    .session-val.accent { color: var(--amber); }
+
+    /* Intent history */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 18px;
+    }
+    .history-list::-webkit-scrollbar { width: 2px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--border-bright); }
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      animation: hist-in 0.3s ease;
+    }
+    @keyframes hist-in {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .hist-badge {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+    .hist-text {
+      font-size: 11px;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Center chat ── */
+    .panel-center {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-0);
+      min-width: 0;
+    }
+
+    .chat-header {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-1);
+    }
+    .agent-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--amber-glow);
+      border: 1.5px solid rgba(240,165,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .agent-info-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-0);
+    }
+    .agent-info-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      margin-top: 1px;
+    }
+    .chat-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+    }
+    .action-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bright);
+      background: var(--bg-3);
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .action-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-subtle); }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .messages::-webkit-scrollbar { width: 3px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+
+    /* Welcome state */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      gap: 16px;
+      padding: 40px;
+    }
+    .welcome-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--amber-glow);
+      border: 1.5px solid rgba(240,165,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+    .welcome h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--text-0);
+      letter-spacing: -0.5px;
+    }
+    .welcome p {
+      font-size: 13px;
+      color: var(--text-1);
+      max-width: 340px;
+      line-height: 1.7;
+    }
+    .welcome-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      max-width: 440px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-2);
+      color: var(--text-1);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+    .chip:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-subtle); }
+
+    /* Message bubbles */
+    .msg { display: flex; gap: 12px; animation: msg-in 0.35s cubic-bezier(0.16,1,0.3,1); }
+    @keyframes msg-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .msg.agent .msg-avatar {
+      background: var(--amber-glow);
+      border: 1px solid rgba(240,165,0,0.2);
+    }
+    .msg.user .msg-avatar {
+      background: var(--bg-3);
+      border: 1px solid var(--border-bright);
+      font-size: 11px;
+      color: var(--text-1);
+      font-family: var(--font-mono);
+    }
+    .msg-body { max-width: 68%; min-width: 0; }
+    .msg.user .msg-body { align-items: flex-end; display: flex; flex-direction: column; }
+    .msg-bubble {
+      padding: 11px 15px;
+      border-radius: 14px;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+    .msg.agent .msg-bubble {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text-0);
+    }
+    .msg.user .msg-bubble {
+      background: var(--amber);
+      border-top-right-radius: 4px;
+      color: #1a0f00;
+      font-weight: 500;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    .msg.user .msg-meta { justify-content: flex-end; }
+    .msg-time {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+    }
+    .meta-badge {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Badge colors */
+    .badge-faq      { background: var(--blue-bg);   color: var(--blue);   border: 1px solid rgba(96,165,250,0.2);  }
+    .badge-return   { background: var(--amber-subtle); color: var(--amber); border: 1px solid rgba(240,165,0,0.2); }
+    .badge-complaint{ background: var(--red-bg);    color: var(--red);    border: 1px solid rgba(240,82,82,0.2);  }
+    .badge-order    { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.2);}
+    .badge-chitchat { background: var(--green-bg);  color: var(--green);  border: 1px solid rgba(61,214,140,0.2); }
+    .badge-escalation{background: var(--red-bg);   color: var(--red);    border: 1px solid rgba(240,82,82,0.2);  }
+    .badge-positive { background: var(--green-bg);  color: var(--green);  border: 1px solid rgba(61,214,140,0.2); }
+    .badge-neutral  { background: var(--amber-subtle); color: var(--amber); border: 1px solid rgba(240,165,0,0.2); }
+    .badge-negative { background: var(--red-bg);    color: var(--red);    border: 1px solid rgba(240,82,82,0.2);  }
+    .badge-escalated{ background: var(--red-bg);    color: var(--red);    border: 1px solid rgba(240,82,82,0.3); font-weight: 500; }
+
+    /* Typing indicator */
+    .typing-bubble {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .typing-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: typing 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%,60%,100% { opacity: 0.2; transform: translateY(0); }
+      30%          { opacity: 1;   transform: translateY(-4px); }
+    }
+
+    /* ── Input area ── */
+    .input-area {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-1);
+    }
+    .input-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      padding: 10px 10px 10px 16px;
+      transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: rgba(240,165,0,0.4); }
+    .chat-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-0);
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.6;
+      resize: none;
+      max-height: 120px;
+      min-height: 22px;
+    }
+    .chat-input::placeholder { color: var(--text-2); }
+    .send-btn {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--amber);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      color: #1a0f00;
+    }
+    .send-btn:hover { background: #fbb81a; transform: scale(1.05); }
+    .send-btn:active { transform: scale(0.96); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .send-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .input-hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+
+    /* ── Right panel ── */
+    .panel-right {
+      background: var(--bg-1);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .panel-right::-webkit-scrollbar { width: 2px; }
+    .panel-right::-webkit-scrollbar-thumb { background: var(--border-bright); }
+
+    .route-card {
+      margin: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      overflow: hidden;
+    }
+    .route-card-head {
+      padding: 8px 12px;
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .route-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .route-item:last-child { border-bottom: none; }
+    .route-item.active { background: var(--amber-subtle); }
+    .route-item-name {
+      font-size: 11px;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .route-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--bg-4);
+      flex-shrink: 0;
+    }
+    .route-item.active .route-dot { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
+    .route-item.active .route-item-name { color: var(--amber); }
+    .route-count {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-2);
+    }
+
+    /* System stats */
+    .stat-grid { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; }
+    .stat-key { font-family: var(--font-mono); font-size: 9px; color: var(--text-2); }
+    .stat-val { font-family: var(--font-mono); font-size: 10px; color: var(--text-1); }
+    .stat-val.amber { color: var(--amber); }
+    .stat-val.green { color: var(--green); }
+
+    /* Latency sparkline placeholder */
+    .sparkline {
+      margin: 0 12px 10px;
+      height: 28px;
+      background: var(--bg-3);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .spark-bars {
+      display: flex;
+      align-items: flex-end;
+      height: 100%;
+      gap: 2px;
+      padding: 4px 4px 0;
+    }
+    .spark-bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: rgba(240,165,0,0.25);
+      min-height: 3px;
+      transition: height 0.4s ease;
+    }
+    .spark-bar.latest { background: var(--amber); }
+
+    /* API config notice */
+    .api-notice {
+      margin: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-subtle);
+      border: 1px solid rgba(240,165,0,0.2);
+    }
+    .api-notice-title {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+    .api-url-input {
+      width: 100%;
+      background: var(--bg-0);
+      border: 1px solid var(--border-bright);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-1);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .api-url-input:focus { border-color: var(--amber); }
+
+    /* Error toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg-3);
+      border: 1px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--red);
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Scrollbar global */
+    * { scrollbar-width: thin; scrollbar-color: var(--bg-4) transparent; }
+
+    /* Responsive — collapse side panels on small screens */
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; grid-template-rows: 56px 1fr; }
+      .panel-left, .panel-right { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Top bar ── -->
+  <header class="topbar">
+    <span class="topbar-logo">Tech<span>Corp</span></span>
+    <div class="topbar-divider"></div>
+    <span class="topbar-label">Support Intelligence Platform</span>
+    <div class="topbar-status">
+      <div class="status-dot"></div>
+      <span>API Connected</span>
+    </div>
+    <span class="topbar-model" id="model-label">mistral-large-latest</span>
+  </header>
+
+  <!-- ── Left panel — live analysis ── -->
+  <aside class="panel-left">
+
+    <div class="panel-section">
+      <div class="panel-title">Intent Detection</div>
+      <div class="intent-display">
+        <div class="intent-label">Classified as</div>
+        <div class="intent-value empty" id="intent-display">—</div>
+        <div class="intent-conf" id="intent-conf"></div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Sentiment Analysis</div>
+      <div class="sentiment-grid">
+        <div class="s-row">
+          <span class="s-name">Positive</span>
+          <div class="s-bar-wrap"><div class="s-bar positive" id="bar-pos"></div></div>
+          <span class="s-val" id="val-pos">—</span>
+        </div>
+        <div class="s-row">
+          <span class="s-name">Neutral</span>
+          <div class="s-bar-wrap"><div class="s-bar neutral" id="bar-neu"></div></div>
+          <span class="s-val" id="val-neu">—</span>
+        </div>
+        <div class="s-row">
+          <span class="s-name">Negative</span>
+          <div class="s-bar-wrap"><div class="s-bar negative" id="bar-neg"></div></div>
+          <span class="s-val" id="val-neg">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Escalation Risk</div>
+      <div class="risk-meter">
+        <div class="intent-label">Frustration Level</div>
+        <div class="risk-bar-wrap"><div class="risk-bar" id="risk-bar"></div></div>
+        <div class="risk-labels">
+          <span>Low</span><span>Medium</span><span>High</span><span>Critical</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">Session</div>
+      <div class="session-row">
+        <span class="session-key">session_id</span>
+        <span class="session-val accent" id="session-id-disp">—</span>
+      </div>
+      <div class="session-row">
+        <span class="session-key">messages</span>
+        <span class="session-val" id="msg-count">0</span>
+      </div>
+      <div class="session-row">
+        <span class="session-key">escalated</span>
+        <span class="session-val" id="escalated-disp">false</span>
+      </div>
+    </div>
+
+    <div class="panel-title" style="padding: 12px 18px 4px;">Intent History</div>
+    <div class="history-list" id="history-list"></div>
+
+  </aside>
+
+  <!-- ── Center chat ── -->
+  <main class="panel-center">
+
+    <div class="chat-header">
+      <div class="agent-avatar">🤖</div>
+      <div>
+        <div class="agent-info-name">TechCorp AI Agent</div>
+        <div class="agent-info-sub">Powered by Mistral · RAG-enabled · 6-intent router</div>
+      </div>
+      <div class="chat-actions">
+        <button class="action-btn" onclick="clearChat()">Clear</button>
+        <button class="action-btn" onclick="newSession()">New Session</button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">⚡</div>
+        <h2>Ask me anything</h2>
+        <p>I can help with product questions, orders, returns, complaints, or connect you with a specialist.</p>
+        <div class="welcome-chips">
+          <div class="chip" onclick="sendChip(this)">How do I return my earbuds?</div>
+          <div class="chip" onclick="sendChip(this)">Where is my order #TC-98765?</div>
+          <div class="chip" onclick="sendChip(this)">My ProBuds won't connect after reset</div>
+          <div class="chip" onclick="sendChip(this)">What's your return policy?</div>
+          <div class="chip" onclick="sendChip(this)">I want to speak to a manager</div>
+          <div class="chip" onclick="sendChip(this)">Do you offer student discounts?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea
+          class="chat-input"
+          id="chat-input"
+          placeholder="Type your message…"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">
+          <svg class="send-icon" viewBox="0 0 24 24">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter to send · Shift+Enter for new line · Connected to localhost:8000</div>
+    </div>
+
+  </main>
+
+  <!-- ── Right panel — routing & stats ── -->
+  <aside class="panel-right">
+
+    <div class="panel-section" style="padding:14px 8px 8px;">
+      <div class="panel-title" style="padding:0 4px 8px;">Intent Router</div>
+      <div class="route-card">
+        <div class="route-card-head">Available Chains</div>
+        <div class="route-item" id="route-faq">
+          <span class="route-item-name"><span class="route-dot"></span>FAQ</span>
+          <span class="route-count" id="count-faq">0</span>
+        </div>
+        <div class="route-item" id="route-complaint">
+          <span class="route-item-name"><span class="route-dot"></span>Complaint</span>
+          <span class="route-count" id="count-complaint">0</span>
+        </div>
+        <div class="route-item" id="route-return">
+          <span class="route-item-name"><span class="route-dot"></span>Return</span>
+          <span class="route-count" id="count-return">0</span>
+        </div>
+        <div class="route-item" id="route-order_status">
+          <span class="route-item-name"><span class="route-dot"></span>Order Status</span>
+          <span class="route-count" id="count-order_status">0</span>
+        </div>
+        <div class="route-item" id="route-chitchat">
+          <span class="route-item-name"><span class="route-dot"></span>Chitchat</span>
+          <span class="route-count" id="count-chitchat">0</span>
+        </div>
+        <div class="route-item" id="route-escalation">
+          <span class="route-item-name"><span class="route-dot"></span>Escalation</span>
+          <span class="route-count" id="count-escalation">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section" style="padding:0 8px 8px;">
+      <div class="route-card">
+        <div class="route-card-head">Response Latency</div>
+        <div class="sparkline">
+          <div class="spark-bars" id="spark-bars">
+            <div class="spark-bar" style="height:30%"></div>
+            <div class="spark-bar" style="height:50%"></div>
+            <div class="spark-bar" style="height:40%"></div>
+            <div class="spark-bar" style="height:70%"></div>
+            <div class="spark-bar" style="height:35%"></div>
+            <div class="spark-bar" style="height:55%"></div>
+            <div class="spark-bar" style="height:45%"></div>
+            <div class="spark-bar" style="height:60%"></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-row">
+            <span class="stat-key">Last response</span>
+            <span class="stat-val amber" id="lat-last">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Avg latency</span>
+            <span class="stat-val" id="lat-avg">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Total calls</span>
+            <span class="stat-val green" id="lat-total">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section" style="padding:0 8px 8px;">
+      <div class="route-card">
+        <div class="route-card-head">System</div>
+        <div class="stat-grid">
+          <div class="stat-row">
+            <span class="stat-key">Embedding</span>
+            <span class="stat-val">mistral-embed</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Vector store</span>
+            <span class="stat-val">Chroma · MMR</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Retrieval k</span>
+            <span class="stat-val">5 / 15</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Memory</span>
+            <span class="stat-val">In-session</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-notice">
+      <div class="api-notice-title">API Endpoint</div>
+      <input class="api-url-input" id="api-url" value="http://localhost:8000" placeholder="http://localhost:8000" />
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──
+  let sessionId = 'session-' + Math.random().toString(36).slice(2, 9);
+  let msgCount = 0;
+  let latencies = [];
+  let intentCounts = { faq:0, complaint:0, return:0, order_status:0, chitchat:0, escalation:0 };
+  let isLoading = false;
+
+  // ── Init ──
+  document.getElementById('session-id-disp').textContent = sessionId.slice(0,14);
+
+  // ── Helpers ──
+  function getApiUrl() {
+    return (document.getElementById('api-url').value || 'http://localhost:8000').replace(/\/$/, '');
+  }
+
+  function now() {
+    return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function sendChip(el) {
+    document.getElementById('chat-input').value = el.textContent;
+    sendMessage();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function clearChat() {
+    const msgs = document.getElementById('messages');
+    msgs.innerHTML = `
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">⚡</div>
+        <h2>Ask me anything</h2>
+        <p>I can help with product questions, orders, returns, complaints, or connect you with a specialist.</p>
+        <div class="welcome-chips">
+          <div class="chip" onclick="sendChip(this)">How do I return my earbuds?</div>
+          <div class="chip" onclick="sendChip(this)">Where is my order #TC-98765?</div>
+          <div class="chip" onclick="sendChip(this)">My ProBuds won't connect after reset</div>
+          <div class="chip" onclick="sendChip(this)">What's your return policy?</div>
+          <div class="chip" onclick="sendChip(this)">I want to speak to a manager</div>
+          <div class="chip" onclick="sendChip(this)">Do you offer student discounts?</div>
+        </div>
+      </div>`;
+    msgCount = 0;
+    document.getElementById('msg-count').textContent = '0';
+  }
+
+  function newSession() {
+    sessionId = 'session-' + Math.random().toString(36).slice(2, 9);
+    document.getElementById('session-id-disp').textContent = sessionId.slice(0,14);
+    clearChat();
+    resetAnalysis();
+    document.getElementById('history-list').innerHTML = '';
+    intentCounts = { faq:0, complaint:0, return:0, order_status:0, chitchat:0, escalation:0 };
+    updateRouteCounts();
+  }
+
+  function resetAnalysis() {
+    document.getElementById('intent-display').textContent = '—';
+    document.getElementById('intent-display').className = 'intent-value empty';
+    document.getElementById('intent-conf').textContent = '';
+    ['pos','neu','neg'].forEach(k => {
+      document.getElementById('bar-' + k).style.width = '0%';
+      document.getElementById('val-' + k).textContent = '—';
+    });
+    document.getElementById('risk-bar').style.width = '0%';
+    document.getElementById('escalated-disp').textContent = 'false';
+  }
+
+  // ── Update right panel route counters ──
+  function updateRouteCounts() {
+    Object.entries(intentCounts).forEach(([k,v]) => {
+      const el = document.getElementById('count-' + k);
+      if (el) el.textContent = v;
+    });
+  }
+
+  function setActiveRoute(intent) {
+    document.querySelectorAll('.route-item').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById('route-' + intent);
+    if (target) target.classList.add('active');
+    setTimeout(() => target && target.classList.remove('active'), 2000);
+  }
+
+  // ── Update left panel analysis ──
+  function updateAnalysis(data) {
+    const intent = data.intent;
+    const sentiment = data.sentiment;
+    const escalated = data.escalated;
+    const frustrationMap = { low: 15, medium: 40, high: 70, extreme: 95 };
+
+    // Intent display
+    const intentEl = document.getElementById('intent-display');
+    intentEl.textContent = intent.replace('_', ' ');
+    intentEl.className = 'intent-value';
+    document.getElementById('intent-conf').textContent = '● Classified with high confidence';
+
+    // Sentiment bars — map to percentages
+    const sentMap = {
+      very_positive: { pos:90, neu:8,  neg:2  },
+      positive:      { pos:70, neu:22, neg:8  },
+      neutral:       { pos:20, neu:65, neg:15 },
+      negative:      { pos:5,  neu:20, neg:75 },
+      very_negative: { pos:2,  neu:8,  neg:90 },
+    };
+    const bars = sentMap[sentiment] || sentMap.neutral;
+    document.getElementById('bar-pos').style.width = bars.pos + '%';
+    document.getElementById('bar-neu').style.width = bars.neu + '%';
+    document.getElementById('bar-neg').style.width = bars.neg + '%';
+    document.getElementById('val-pos').textContent = bars.pos + '%';
+    document.getElementById('val-neu').textContent = bars.neu + '%';
+    document.getElementById('val-neg').textContent = bars.neg + '%';
+
+    // Risk bar
+    const frustLevel = escalated ? 'extreme' : (
+      sentiment.includes('very_negative') ? 'extreme' :
+      sentiment.includes('negative') ? 'high' : 'low'
+    );
+    document.getElementById('risk-bar').style.width = (frustrationMap[frustLevel] || 10) + '%';
+    document.getElementById('escalated-disp').textContent = escalated ? 'TRUE ⚠' : 'false';
+    document.getElementById('escalated-disp').style.color = escalated ? 'var(--red)' : '';
+  }
+
+  // ── Add to history list ──
+  function addHistory(intent, text) {
+    const list = document.getElementById('history-list');
+    const badgeClass = 'meta-badge badge-' + intent;
+    const item = document.createElement('div');
+    item.className = 'hist-item';
+    item.innerHTML = `<span class="${badgeClass}">${intent.replace('_',' ')}</span><span class="hist-text">${text.slice(0,32)}…</span>`;
+    list.prepend(item);
+    // Keep max 12
+    while (list.children.length > 12) list.lastChild.remove();
+  }
+
+  // ── Update latency sparkline ──
+  function updateLatency(ms) {
+    latencies.push(ms);
+    if (latencies.length > 12) latencies.shift();
+
+    const max = Math.max(...latencies, 1);
+    const container = document.getElementById('spark-bars');
+    container.innerHTML = latencies.map((v, i) =>
+      `<div class="spark-bar${i === latencies.length-1 ? ' latest' : ''}" style="height:${Math.max(8, (v/max)*100)}%"></div>`
+    ).join('');
+
+    const avg = Math.round(latencies.reduce((a,b) => a+b, 0) / latencies.length);
+    document.getElementById('lat-last').textContent = ms + 'ms';
+    document.getElementById('lat-avg').textContent = avg + 'ms';
+    document.getElementById('lat-total').textContent = latencies.length;
+  }
+
+  // ── Append message bubble ──
+  function appendMessage(role, text, meta = null) {
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+
+    const avatarContent = role === 'agent' ? '🤖' : 'you';
+    let metaHtml = `<span class="msg-time">${now()}</span>`;
+
+    if (meta && role === 'agent') {
+      const intentBadge = `<span class="meta-badge badge-${meta.intent}">${meta.intent.replace('_',' ')}</span>`;
+      const sentimentClass = meta.sentiment.includes('negative') ? 'negative' : meta.sentiment.includes('positive') ? 'positive' : 'neutral';
+      const sentBadge = `<span class="meta-badge badge-${sentimentClass}">${meta.sentiment.replace('_',' ')}</span>`;
+      const escalatedBadge = meta.escalated ? `<span class="meta-badge badge-escalated">⚠ escalated</span>` : '';
+      metaHtml += intentBadge + sentBadge + escalatedBadge;
+    }
+
+    div.innerHTML = `
+      <div class="msg-avatar">${avatarContent}</div>
+      <div class="msg-body">
+        <div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>
+        <div class="msg-meta">${metaHtml}</div>
+      </div>`;
+
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  // ── Typing indicator ──
+  function showTyping() {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg agent';
+    div.id = 'typing-indicator';
+    div.innerHTML = `
+      <div class="msg-avatar">🤖</div>
+      <div class="msg-body">
+        <div class="typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  // ── Send message ──
+  async function sendMessage() {
+    if (isLoading) return;
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Reset UI
+    input.value = '';
+    input.style.height = 'auto';
+    isLoading = true;
+    document.getElementById('send-btn').disabled = true;
+
+    // Show user message
+    appendMessage('user', text);
+    msgCount++;
+    document.getElementById('msg-count').textContent = msgCount;
+
+    // Show typing
+    showTyping();
+
+    const start = Date.now();
+
+    try {
+      const res = await fetch(`${getApiUrl()}/support`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, session_id: sessionId }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const latency = Date.now() - start;
+
+      removeTyping();
+      appendMessage('agent', data.response, data);
+
+      // Update all panels
+      updateAnalysis(data);
+      addHistory(data.intent, text);
+      setActiveRoute(data.intent);
+      updateLatency(latency);
+
+      intentCounts[data.intent] = (intentCounts[data.intent] || 0) + 1;
+      updateRouteCounts();
+
+      msgCount++;
+      document.getElementById('msg-count').textContent = msgCount;
+
+    } catch (err) {
+      removeTyping();
+      const isNetwork = err.message.includes('fetch') || err.message.includes('NetworkError') || err.message.includes('Failed to fetch');
+      const msg = isNetwork
+        ? 'Cannot reach the API. Make sure the backend is running:\n\nuvicorn app.main:app --reload'
+        : `API error: ${err.message}`;
+      appendMessage('agent', msg);
+      showToast(isNetwork ? 'Backend offline — start the server first' : err.message);
+    } finally {
+      isLoading = false;
+      document.getElementById('send-btn').disabled = false;
+      input.focus();
+    }
+  }
+</script>
+</body>
+</html>
